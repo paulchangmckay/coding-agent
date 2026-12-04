@@ -12,7 +12,7 @@
 1. Plain language (`iso-24495-1`, plus `iso-24495-3` for technical writing), in every reply and document: active voice, short sentences and paragraphs, scannable structure, concrete instructions, no preamble.
 2. `brand` voice.
 3. By audience:
-   - Saved files and prose for others: the matching `agent-stylebooks` stylebook (it auto-detects the genre), in full sentences.
+   - Saved files and prose for others: full sentences.
    - Chat replies: the `adhd-caveman` hook may shorten and restructure.
 
 Never alter code, paths or error text, whatever the style.
@@ -73,14 +73,14 @@ No tier stated? Assume Tier 1 and say so. A hook-enforced gate (§3a) applies at
 
 ### 3b. Memory, logs and OpenWolf
 - Protocol rules (anatomy checks, buglog cross-refs, memory updates): `.claude/rules/openwolf.md`.
-- **The OpenWolf daemon is off** until this repo is installed (`wolf-init` starts it). Do not trust `.wolf/memory.md` recency; check `git log` / `gh pr list` directly.
+- **The OpenWolf daemon is off** until this repo is installed; then run `openwolf daemon start` and confirm with `pm2 list`. Do not trust `.wolf/memory.md` recency; check `git log` / `gh pr list` directly.
 - `openwolf cron` has 4 built-in actions only. A periodic custom script must be a lifecycle hook with its own timestamp-gate file.
 - **Observation log:** `.wolf/observations.md` is written only via `scripts/wolf-observation-log.js` (`append`/`resolve`/`archive`). Never hand-edit it. Never restructure `cerebrum.md` or `memory.md` (daemon-owned). `session-reflect` Phase 3 reviews observations; small additive changes go inline, substantial ones go through `github-issue-first`.
 - **Debt ledger:** when cutting a real corner, leave `wolf-debt: <ceiling>, <upgrade trigger>`. Harvest with `debt-ledger`.
 - **Concurrent sessions:** repeated "file changed since read" on a `.wolf/` file or `CLAUDE.md` means another live session. Use small targeted Edits, or ask. Verify authorship of `memory.md` entries via `git log` / `gh`.
 
 ### 3c. Git, worktrees and PRs
-- Work on a branch in a worktree. All merges go through a PR with an explicit yes (§2). Branch protection is on.
+- Work on a branch in a worktree. All merges go through a PR with an explicit yes (§2). Branch protection on `main` is set with `scripts/setup-branch-protection.sh`.
 - All worktree, merge, stacked-PR, stash and submodule gotchas: `worktree-playbook` skill. Read it before entering or leaving a worktree.
 - Never write absolute user paths into tracked files (`.claude/rules/portable-repo.md`). Machine-specific values go in `settings.local.json`.
 

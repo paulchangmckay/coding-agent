@@ -22,6 +22,26 @@ mcp-needs-auth-cache.json
 history.jsonl
 settings.local.json
 
+# More Claude Code runtime data, credentials and Python caches
+.claude/worktrees/
+/session-env/
+/todos/
+/paste-cache/
+/image-cache/
+/tasks/
+/teams/
+/daemon/
+/jobs/
+/.playwright-mcp/
+/chrome/
+.credentials.json
+mcp_servers.json
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+
 # JS lint tooling
 node_modules/
 

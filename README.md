@@ -6,7 +6,7 @@ A streamlined coding-agent setup for Claude Code, ported from `agent-os-ultra`: 
 The repo root is laid out as `~/.claude`: `CLAUDE.md`, `settings.json`, `hooks/`, `skills/`, `config/`, `scripts/`. Hooks load from `$HOME/.claude/hooks/`, so they only run once the repo is installed there. **Installation is not decided yet.**
 
 ## Requirements
-Node 24+, npm, `jq`, `gitleaks`, `shellcheck`, `openwolf`, `pm2`. Plugins: `iso-24495` (marketplace declared in `settings.json`) and `context-mode` (add its marketplace with `claude plugin marketplace add` before enabling).
+Node 24+, npm, `jq`, `gitleaks`, `shellcheck`, `openwolf`, `pm2`. The `adhd-caveman` hook needs the `i-have-adhd` marketplace added and the flag file `~/.claude/.i-have-adhd-always` (shipped in this repo). Plugins: `iso-24495` (marketplace declared in `settings.json`) and `context-mode` (add its marketplace with `claude plugin marketplace add` before enabling).
 
 ## Develop
 ```bash

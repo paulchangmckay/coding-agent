@@ -13,6 +13,5 @@ useDefault = true
 [[allowlists]]
 description = "Vendored third-party code — not ours to secret-scan line-by-line"
 paths = [
-  '^superpowers/',
-  '^skills/senior-engineering-partner/',
+  '^skills/senior-engineering-partner/evals/scenarios/',
 ]

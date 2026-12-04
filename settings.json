@@ -31,7 +31,18 @@
       "Read(**/.env)",
       "Read(**/.env.local)",
       "Read(**/*.pem)",
-      "Read(**/*credentials*)"
+      "Read(**/*credentials*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.production)",
+      "Read(**/*.key)",
+      "Read(**/id_ed25519*)",
+      "Read(**/id_rsa*)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -233,13 +244,20 @@
   },
   "enabledPlugins": {
     "iso-24495-plain-language@iso-24495": true,
-    "context-mode@context-mode": true
+    "context-mode@context-mode": true,
+    "i-have-adhd@i-have-adhd": false
   },
   "extraKnownMarketplaces": {
     "iso-24495": {
       "source": {
         "source": "git",
         "url": "https://github.com/GaZmagik/iso-24495.git"
+      }
+    },
+    "i-have-adhd": {
+      "source": {
+        "source": "github",
+        "repo": "ayghri/i-have-adhd"
       }
     }
   },

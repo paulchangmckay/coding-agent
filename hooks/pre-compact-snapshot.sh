@@ -13,5 +13,4 @@ fi
 
 printf '{"hookSpecificOutput":{"hookEventName":"PreCompact","additionalContext":"[OpenWolf] Context about to compact. Before continuing: write any key findings, bug discoveries, or architectural decisions from this session to .wolf/cerebrum.md so they survive the compact."}}\n'
 
-
 exit 0

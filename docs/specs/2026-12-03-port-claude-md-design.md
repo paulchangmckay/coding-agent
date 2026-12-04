@@ -81,3 +81,14 @@ Paths are relative to the agent-os-ultra root. Symlinks into `superpowers/` are 
 - **Hooks assume the repo is `~/.claude`** (`$HOME/.claude/hooks/...`). They will not fire from this clone until it is installed. Tests run them directly, so this does not block verification.
 - **Third-party licences not carried (Q5).** 14 skills come from MIT (`obra/superpowers`, `mattpocock/skills`) or Apache-2.0 (`timescale/pg-aiguide`) repos and are copied into a public repo without their licence text. `senior-engineering-partner` and `anti-slop-prose` keep their own files.
 - **OpenWolf daemon is off by design (Q1).** `wolf-init` restarts it once the install target is decided.
+
+## Review fixes (2026-12-03)
+1. `CLAUDE.md` output rules: dropped the `agent-stylebooks` pointer (not ported).
+2. `adhd-caveman` dependencies: copied `.i-have-adhd-always`, added the `i-have-adhd` marketplace and a disabled plugin entry to `settings.json`, noted both in the README.
+3. `.gitignore`: added more runtime directories, credential files, `.env*` (keeping `.env.example`) and Python caches.
+4. `settings.json`: added 11 more `deny` rules for credential paths and keys (not `.env.*`, so `.env.example` stays readable).
+5. `.gitleaks.toml`: removed the `superpowers/` allowlist and narrowed the `senior-engineering-partner` allowlist to `evals/scenarios/`.
+6. `CLAUDE.md`: corrected the daemon restart line and the branch protection claim.
+7. `hooks/pre-compact-snapshot.sh`: collapsed the double blank line before `exit 0`.
+
+Deferred to issues before install: permission allow-list and git-hook hardening; OpenWolf cron gate scope; CI, licences and other follow-ups.
