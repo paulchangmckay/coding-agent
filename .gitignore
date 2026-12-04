@@ -1,0 +1,51 @@
+# Runtime / ephemeral Claude Code data (when installed as ~/.claude)
+/plugins/
+/cache/
+/sessions/
+/state/
+/projects/
+/debug/
+/shell-snapshots/
+/file-history/
+/backups/
+/downloads/
+/statsig/
+/ide/
+/plans/
+/security/
+/worktrees/
+/telemetry/
+/hook-state/
+.last-cleanup
+.last-update-result.json
+mcp-needs-auth-cache.json
+history.jsonl
+settings.local.json
+
+# JS lint tooling
+node_modules/
+
+# macOS / editor noise
+.DS_Store
+*.log
+
+# OpenWolf runtime state (keep knowledge files, exclude metrics/state)
+.wolf/token-ledger.json
+.wolf/cron-state.json
+.wolf/daemon.log
+.wolf/hooks/_session.json
+.wolf/hooks/_session-*.json
+.wolf/_cerebrum-guard-*.json
+**/.wolf/claude-model-usage.jsonl
+.wolf/designqc-report.json
+.wolf/suggestions.json
+.wolf/_skill-gate-*.json
+.wolf/_gate-*.json
+.wolf/_cron-gate.lock
+.wolf/_last-seen-head
+.wolf/_writecount-*.json
+.wolf/*.md.bak
+
+# context-mode runtime state
+context-mode/*.log
+context-mode/content/
