@@ -1,6 +1,6 @@
 # Port CLAUDE.md from agent-os-ultra: design
 
-Status: design approved 2026-12-03. Source: `paulchangmckay/agent-os-ultra` at `main` plus branch `claude-md-drop-2a` (CLAUDE.md without §2a).
+Status: design approved and grilled 2026-12-03. Source: `paulchangmckay/agent-os-ultra` at `main` plus branch `claude-md-drop-2a` (CLAUDE.md without §2a).
 
 ## Goal
 Give `coding-agent` the agent-os-ultra `CLAUDE.md` and everything it needs to work: the skills it routes to, the hooks it says are enforced, and their scripts, config and tests. Leave out everything the file does not depend on.
@@ -16,6 +16,13 @@ Give `coding-agent` the agent-os-ultra `CLAUDE.md` and everything it needs to wo
 | Model routing (§3e) | Keep the Claude tier guidance and the tier gate. Drop local-model routing. |
 | Install target | Not decided. Use the agent-os-ultra layout (repo root = `~/.claude`) so it can be installed later unchanged. Nothing is installed by this work. |
 | Approach | Copy and trim in one PR. No git history is carried over. |
+| `openwolf init` side effects (grilling Q1) | Run it, then remove the block it prepends to `CLAUDE.md`, overwrite its `.claude/rules/openwolf.md` with agent-os-ultra's edited copy, and `pm2 delete` the daemon it starts. |
+| Permissions (Q2) | Drop the two `understand-anything` allows and `TRACE_TO_LANGSMITH`. Add `deny` for `Read(**/.env)`, `Read(**/.env.local)`, `Read(**/*.pem)`, `Read(**/*credentials*)`, and `ask` for `Bash(git push:*)`, `Bash(gh pr merge:*)`. Keep the other 25 allows and the personal settings. |
+| Hook script paths (Q3) | Every hook command loads its script from `$HOME/.claude/hooks/...`. `$CLAUDE_PROJECT_DIR` stays only as data (arguments, project `.wolf/`). |
+| `worktree-repo-guard` (Q4) | Not copied. It hardcodes `~/.claude` and would block `EnterWorktree` in every other project. Drop its §3a line. |
+| Third-party licences (Q5) | Not handled now. Known gap (see Risks). |
+| Plan execution chain (Q6) | Copy `subagent-driven-development`, `executing-plans`, `finishing-a-development-branch`: `writing-plans` requires them. |
+| Branch protection (Q7) | Copy `scripts/setup-branch-protection.sh` (+ test). After this PR merges, and with the user's yes, apply agent-os-ultra's settings to `coding-agent` `main`. |
 
 ## Non-goals
 - No change to agent-os-ultra or to the live `~/.claude`.
@@ -28,12 +35,14 @@ Paths are relative to the agent-os-ultra root. Symlinks into `superpowers/` are 
 
 ### Skills (`skills/`)
 - Lifecycle: `brainstorming`, `grilling`, `writing-plans`, `github-issue-first`, `issue-backlog-cycle`, `test-driven-development`, `using-git-worktrees`, `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`
+- Plan execution: `subagent-driven-development`, `executing-plans`, `finishing-a-development-branch`
+- Shared: `shared-references/anti-slop-tells.md` (linked from `anti-slop-prose`)
 - Gates and session: `grill-me`, `context-tools`, `session-reflect`, `worktree-playbook`, `debt-ledger`, `wolf-init`
 - Output: `brand`, `anti-slop-prose`
 - Routing: `process-routing` (trimmed), `senior-engineering-partner`, `codebase-design`, `domain-modeling`, `postgres`, `handoff`
 
 ### Hooks (`hooks/`), each with its `*.test.js` where one exists
-- §3a enforced: `block-dangerous-git.sh`, `pre-skill-gate.js`, `post-skill-record.js`, `pre-read-check.js`, `session-start-reset-read-state.js`, `post-read-failure-rescue.js`, `pre-agent-tier-gate.js`, `worktree-repo-guard.js`
+- §3a enforced: `block-dangerous-git.sh`, `pre-skill-gate.js`, `post-skill-record.js`, `pre-read-check.js`, `session-start-reset-read-state.js`, `post-read-failure-rescue.js`, `pre-agent-tier-gate.js`
 - §3a warnings and injections: `worktree-path-guard.js`, `cerebrum-write-guard.js`, `cerebrum-write-guard-post.js`, `post-bash-truncate.js`, `subagent-thin-harness.js`, `subagent-thin-harness.md`, `pre-principles-injection.js`
 - Output: `adhd-caveman.js`, `caveman-lexicon.md`
 - `context-tools`: `context-mode-cache-heal.mjs`
@@ -41,7 +50,7 @@ Paths are relative to the agent-os-ultra root. Symlinks into `superpowers/` are 
 - Library: `hooks/lib/` (all files)
 
 ### Scripts and config
-- `scripts/hook-input.js` (+ test), `scripts/wolf-observation-log.js` (+ test), `scripts/wolf-debt-scan.js` (+ test), `scripts/submodule-transfer.sh` (+ test)
+- `scripts/hook-input.js` (+ test), `scripts/wolf-observation-log.js` (+ test), `scripts/wolf-debt-scan.js` (+ test), `scripts/submodule-transfer.sh` (+ test), `scripts/setup-branch-protection.sh` (+ test)
 - `config/claude-tier-limits.json`
 - `brand/brand-guide.md`
 
@@ -51,13 +60,13 @@ Paths are relative to the agent-os-ultra root. Symlinks into `superpowers/` are 
 - `.claude/rules/openwolf.md`, `.claude/rules/portable-repo.md`
 
 ### OpenWolf
-- Run `openwolf init` in `coding-agent` for a fresh `.wolf/` and its project hooks.
+- Run `openwolf init` in `coding-agent` for a fresh `.wolf/` and its project hooks (`.claude/settings.json`, 6 hooks under `.wolf/hooks/`; verified in a scratch repo, no overlap with root `settings.json`). Then apply the Q1 clean-up.
 - Copy `.wolf/cross-cutting-principles.md`.
 
 ## Edits after copying
-- **`CLAUDE.md`:** delete §5 and §6. §3e keeps only the Claude tier line. The specialist pointer lists only the coding routes. The `brand` row drops the `teach` exemption. §3c drops the docs-site line. §3d drops "need a symlink in `skills/`".
+- **`CLAUDE.md`:** delete §5 and §6. §3e keeps only the Claude tier line. The specialist pointer lists only the coding routes. The `brand` row drops the `teach` exemption. §3c drops the docs-site line. §3d drops "need a symlink in `skills/`". §3a drops the worktree repo guard line. §3b drops the agent-os-ultra-specific daemon note (`openwolf-mcp-api`).
 - **`process-routing`:** keep only the six coding rows.
-- **`settings.json`:** keep only hook entries for the manifest hooks, the `iso-24495` and `context-mode` plugins and their marketplaces, and the permissions. No absolute user paths.
+- **`settings.json`:** keep only hook entries for the manifest hooks, with script paths per Q3; the `iso-24495` and `context-mode` plugins and their marketplaces; permissions and settings per Q2. No absolute user paths.
 - **`.claude/rules/portable-repo.md`:** drop the pointer to the agent-os-ultra `/teach` workspace.
 - **`README.md`:** what this repo is, how to run the tests, and that installation is not decided yet.
 
@@ -70,4 +79,5 @@ Paths are relative to the agent-os-ultra root. Symlinks into `superpowers/` are 
 ## Risks
 - **`openwolf-cron-gate` tests fail in agent-os-ultra today (11 of 16).** They will likely fail here too. Report them; fixing them is separate work.
 - **Hooks assume the repo is `~/.claude`** (`$HOME/.claude/hooks/...`). They will not fire from this clone until it is installed. Tests run them directly, so this does not block verification.
-- **`openwolf init` writes `.claude/settings.json` hooks** that may overlap with root `settings.json`. Check after running it and keep one registration per hook.
+- **Third-party licences not carried (Q5).** 14 skills come from MIT (`obra/superpowers`, `mattpocock/skills`) or Apache-2.0 (`timescale/pg-aiguide`) repos and are copied into a public repo without their licence text. `senior-engineering-partner` and `anti-slop-prose` keep their own files.
+- **OpenWolf daemon is off by design (Q1).** `wolf-init` restarts it once the install target is decided.
