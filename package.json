@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Lint/lockfile home for the ~/.claude hook scripts only — not a published package.",
   "scripts": {
+    "test": "node --test",
     "lint": "eslint hooks .wolf/hooks",
     "lint:sh": "shellcheck hooks/*.sh"
   },

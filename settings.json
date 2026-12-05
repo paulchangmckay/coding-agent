@@ -14,18 +14,16 @@
       "Bash(git commit:*)",
       "Bash(openwolf:*)",
       "Bash(pm2 list)",
-      "Bash(npm test:*)",
-      "Bash(npm run:*)",
-      "Bash(node:*)",
+      "Bash(npm test)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint:sh)",
+      "Bash(node --test:*)",
       "Bash(wc:*)",
       "Bash(head:*)",
       "Bash(tail:*)",
       "Bash(diff:*)",
       "Bash(echo:*)",
-      "Bash(mkdir:*)",
-      "Bash(cp:*)",
-      "Bash(mv:*)",
-      "Bash(pnpm:*)"
+      "Bash(mkdir:*)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -94,6 +92,10 @@
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/block-dangerous-git.sh\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/pre-git-init-trust.js\""
           }
         ]
       },
