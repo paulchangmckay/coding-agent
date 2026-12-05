@@ -1,20 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, chmodSync, utimesSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, chmodSync, utimesSync, readdirSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('./openwolf-cron-gate.js', import.meta.url));
 
-function withTmpProject(fn) {
+let currentHome = null;
+
+function withTmpProject(fn, { trusted = true } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'cron-gate-test-'));
+  const home = mkdtempSync(join(tmpdir(), 'cron-gate-home-'));
   mkdirSync(join(cwd, '.wolf'), { recursive: true });
+  mkdirSync(join(home, '.claude'), { recursive: true });
+  if (trusted) writeFileSync(join(home, '.claude', 'openwolf-trusted.local'), `${cwd}\n`);
+  currentHome = home;
   try {
-    fn(cwd);
+    fn(cwd, home);
   } finally {
+    currentHome = null;
     rmSync(cwd, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
   }
 }
 
@@ -46,7 +54,7 @@ function run(mode, cwd, env = {}) {
   return spawnSync('node', [SCRIPT, mode, cwd], {
     input: '{}',
     encoding: 'utf8',
-    env: { ...process.env, ...env },
+    env: { ...process.env, ...(currentHome ? { HOME: currentHome } : {}), ...env },
   });
 }
 
@@ -249,5 +257,69 @@ test('a fresh lock (a session genuinely in flight) still blocks the gate', () =>
     run('memory-consolidation', cwd, { WOLF_CRON_CMD: fakeCron });
     assert.equal(existsSync(join(cwd, '.wolf', '_gate-memory-consolidation.json')), false);
     assert.equal(existsSync(lockPath), true);
+  });
+});
+
+test('untrusted project with .wolf/ runs nothing', () => {
+  withTmpProject((cwd) => {
+    writeFileSync(join(cwd, '.wolf', 'memory.md'), '# Memory\n\n## Session: 2026-01-01 00:00\nx\n');
+    const { fakePath, counterPath } = makeCountingNoopCron(cwd);
+    const r = run('memory-consolidation', cwd, { WOLF_CRON_CMD: fakePath });
+    assert.equal(r.status, 0);
+    assert.equal(readFileSync(counterPath, 'utf8'), '0');
+    assert.equal(existsSync(join(cwd, '.wolf', '_gate-memory-consolidation.json')), false);
+  }, { trusted: false });
+});
+
+test('untrusted skip shows a systemMessage once, then stays quiet', () => {
+  withTmpProject((cwd) => {
+    writeFileSync(join(cwd, '.wolf', 'cerebrum.md'), 'x');
+    const first = run('cerebrum-reflection', cwd);
+    const msg = JSON.parse(first.stdout.trim());
+    assert.match(msg.systemMessage, /^OpenWolf cron skipped: .+ is not in ~\/\.claude\/openwolf-trusted\.local$/);
+    const second = run('cerebrum-reflection', cwd);
+    assert.equal(second.stdout, '');
+  }, { trusted: false });
+});
+
+test('untrusted skip writes nothing inside the project', () => {
+  withTmpProject((cwd) => {
+    writeFileSync(join(cwd, '.wolf', 'memory.md'), '# Memory\n\n## Session: 2026-01-01 00:00\nx\n');
+    const { fakePath } = makeCountingNoopCron(cwd);
+    const before = readdirSync(join(cwd, '.wolf')).sort();
+    run('memory-consolidation', cwd, { WOLF_CRON_CMD: fakePath });
+    assert.deepEqual(readdirSync(join(cwd, '.wolf')).sort(), before);
+  }, { trusted: false });
+});
+
+// A stub that records the folder it was started in.
+function makeCwdRecordingCron(dir) {
+  const fakePath = join(dir, 'fake-openwolf-cwd.js');
+  const outPath = join(dir, 'recorded-cwd.txt');
+  writeFileSync(
+    fakePath,
+    `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(outPath)}, process.cwd());\nprocess.exit(0);\n`
+  );
+  chmodSync(fakePath, 0o755);
+  return { fakePath, outPath };
+}
+
+test('the cron runs with its cwd set to the trusted project, not the hook cwd', () => {
+  withTmpProject((project) => {
+    writeFileSync(join(project, '.wolf', 'memory.md'), '# Memory\n\n## Session: 2026-01-01 00:00\nx\n');
+    const other = mkdtempSync(join(tmpdir(), 'cron-gate-other-'));
+    try {
+      const { fakePath, outPath } = makeCwdRecordingCron(other);
+      const r = spawnSync('node', [SCRIPT, 'memory-consolidation', project], {
+        input: '{}',
+        encoding: 'utf8',
+        cwd: other,
+        env: { ...process.env, HOME: currentHome, WOLF_CRON_CMD: fakePath },
+      });
+      assert.equal(r.status, 0);
+      assert.equal(realpathSync(readFileSync(outPath, 'utf8')), realpathSync(project));
+    } finally {
+      rmSync(other, { recursive: true, force: true });
+    }
   });
 });

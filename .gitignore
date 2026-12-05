@@ -16,6 +16,8 @@
 /worktrees/
 /telemetry/
 /hook-state/
+/openwolf-trusted.local
+/docs/security/private/
 .last-cleanup
 .last-update-result.json
 mcp-needs-auth-cache.json

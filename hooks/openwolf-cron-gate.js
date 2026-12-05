@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import path from 'node:path';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { estimateTokens } from './lib/token-count.js';
 import { isStale, readMarker, writeMarker, acquireLock, releaseLock, reapStaleLock } from './lib/gate-marker.js';
 import { readStdin } from '../scripts/hook-input.js';
+import { isTrusted, noticeDue } from './lib/trusted-projects.js';
 
 const MEMORY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const MEMORY_MAX_TOKENS = 15000;
@@ -21,9 +22,11 @@ const CRON_RUN_TIMEOUT_MS = 125 * 1000;
 const SESSION_HEADER_RE = /^## Session: (\S+)/;
 const CONSOLIDATED_RE = /^> Consolidated session \(\d+ actions\)$/;
 
-export function runOpenwolfCron(id) {
+// Runs in `projectDir`, the same folder isTrusted() approved. Without `cwd`,
+// OpenWolf would run in the hook's own cwd, which can be a different, untrusted folder.
+export function runOpenwolfCron(id, projectDir) {
   const cmd = process.env.WOLF_CRON_CMD || 'openwolf';
-  const result = spawnSync(cmd, ['cron', 'run', id], { encoding: 'utf8', timeout: CRON_RUN_TIMEOUT_MS });
+  const result = spawnSync(cmd, ['cron', 'run', id], { encoding: 'utf8', timeout: CRON_RUN_TIMEOUT_MS, cwd: projectDir });
   return result.status === 0;
 }
 
@@ -112,7 +115,7 @@ export function checkMemoryConsolidation(wolfDir) {
   if (!acquireLock(lockPath)) return; // another session is already handling a gate
 
   try {
-    const ok = runOpenwolfCron('memory-consolidation');
+    const ok = runOpenwolfCron('memory-consolidation', path.dirname(wolfDir));
     if (!ok) {
       console.error('[openwolf-cron-gate] memory-consolidation failed — will retry next session');
       return; // fail open — retry next session
@@ -149,7 +152,7 @@ export function checkCerebrumReflection(wolfDir) {
   if (!acquireLock(lockPath)) return; // another session is already handling a gate
 
   try {
-    const ok = runOpenwolfCron('cerebrum-reflection');
+    const ok = runOpenwolfCron('cerebrum-reflection', path.dirname(wolfDir));
     const nowIso = new Date().toISOString();
     const prior = readMarker(markerPath) || {};
     if (!ok) {
@@ -170,6 +173,13 @@ function main() {
     readStdin();
     const wolfDir = path.join(cwd, '.wolf');
     if (!existsSync(wolfDir)) {
+      process.exit(0);
+    }
+    if (!isTrusted(cwd)) {
+      if (noticeDue(cwd)) {
+        const systemMessage = `OpenWolf cron skipped: ${cwd} is not in ~/.claude/openwolf-trusted.local`;
+        writeSync(1, `${JSON.stringify({ systemMessage })}\n`);
+      }
       process.exit(0);
     }
     if (mode === 'memory-consolidation') {

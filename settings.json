@@ -12,20 +12,14 @@
       "Bash(git branch:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(openwolf:*)",
+      "Bash(openwolf status)",
       "Bash(pm2 list)",
-      "Bash(npm test:*)",
-      "Bash(npm run:*)",
-      "Bash(node:*)",
       "Bash(wc:*)",
       "Bash(head:*)",
       "Bash(tail:*)",
       "Bash(diff:*)",
       "Bash(echo:*)",
-      "Bash(mkdir:*)",
-      "Bash(cp:*)",
-      "Bash(mv:*)",
-      "Bash(pnpm:*)"
+      "Bash(mkdir:*)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -181,6 +175,15 @@
           {
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/cerebrum-write-guard-post.js\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/post-git-init-trust.js\""
           }
         ]
       }
