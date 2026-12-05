@@ -253,14 +253,20 @@
   "extraKnownMarketplaces": {
     "iso-24495": {
       "source": {
-        "source": "git",
-        "url": "https://github.com/GaZmagik/iso-24495.git"
+        "source": "github",
+        "repo": "GaZmagik/iso-24495"
       }
     },
     "i-have-adhd": {
       "source": {
         "source": "github",
         "repo": "ayghri/i-have-adhd"
+      }
+    },
+    "context-mode": {
+      "source": {
+        "source": "github",
+        "repo": "mksglu/context-mode"
       }
     }
   },
