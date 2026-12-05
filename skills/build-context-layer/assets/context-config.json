@@ -1,22 +1,16 @@
 {
-  "record_dirs": ["people", "projects"],
+  "record_dirs": ["REPLACE_folder_per_type"],
   "index_path": "knowledge/context-index.md",
   "types": {
-    "person": "An individual",
-    "initiative": "A project or programme of work",
-    "system": "A tool, platform or service"
+    "REPLACE_type": "One line: what this kind of object is, and how it differs from the other types"
   },
   "relations": {
-    "contributes_to": "Person supplies work, expertise or direction; the note says which",
-    "depends_on": "The source requires the target within the stated scope",
-    "part_of": "The source sits within the target's broader scope",
-    "owns": "Person holds the specific accountability described in the note",
-    "reports_to": "Person formally reports to the target, per directory evidence"
+    "REPLACE_relation": "Direction (source type -> target type) and exactly what the link claims"
   },
   "statuses": {
     "observed": "Seen as of the evidence date; implies no further acceptance",
     "proposed": "Intended, awaiting acceptance",
-    "accepted": "Evidence explicitly shows the obligation was accepted",
+    "accepted": "Evidence explicitly shows the relationship was accepted",
     "unresolved": "Disputed or unsettled",
     "ended": "Evidence shows it stopped"
   },
