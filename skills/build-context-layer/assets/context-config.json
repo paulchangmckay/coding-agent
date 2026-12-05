@@ -1,0 +1,32 @@
+{
+  "record_dirs": ["people", "projects"],
+  "index_path": "knowledge/context-index.md",
+  "types": {
+    "person": "An individual",
+    "initiative": "A project or programme of work",
+    "system": "A tool, platform or service"
+  },
+  "relations": {
+    "contributes_to": "Person supplies work, expertise or direction; the note says which",
+    "depends_on": "The source requires the target within the stated scope",
+    "part_of": "The source sits within the target's broader scope",
+    "owns": "Person holds the specific accountability described in the note",
+    "reports_to": "Person formally reports to the target, per directory evidence"
+  },
+  "statuses": {
+    "observed": "Seen as of the evidence date; implies no further acceptance",
+    "proposed": "Intended, awaiting acceptance",
+    "accepted": "Evidence explicitly shows the obligation was accepted",
+    "unresolved": "Disputed or unsettled",
+    "ended": "Evidence shows it stopped"
+  },
+  "bases": {
+    "documented": "Stated in a retained document or record",
+    "reported": "Someone told us",
+    "inferred": "Our own reading of indirect evidence"
+  },
+  "forbidden": [
+    {"basis": "inferred", "status": "observed"},
+    {"basis": "inferred", "status": "accepted"}
+  ]
+}
