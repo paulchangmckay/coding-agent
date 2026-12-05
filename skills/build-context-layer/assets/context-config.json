@@ -1,0 +1,26 @@
+{
+  "record_dirs": ["REPLACE_folder_per_type"],
+  "index_path": "knowledge/context-index.md",
+  "types": {
+    "REPLACE_type": "One line: what this kind of object is, and how it differs from the other types"
+  },
+  "relations": {
+    "REPLACE_relation": "Direction (source type -> target type) and exactly what the link claims"
+  },
+  "statuses": {
+    "observed": "Seen as of the evidence date; implies no further acceptance",
+    "proposed": "Intended, awaiting acceptance",
+    "accepted": "Evidence explicitly shows the relationship was accepted",
+    "unresolved": "Disputed or unsettled",
+    "ended": "Evidence shows it stopped"
+  },
+  "bases": {
+    "documented": "Stated in a retained document or record",
+    "reported": "Someone told us",
+    "inferred": "Our own reading of indirect evidence"
+  },
+  "forbidden": [
+    {"basis": "inferred", "status": "observed"},
+    {"basis": "inferred", "status": "accepted"}
+  ]
+}
