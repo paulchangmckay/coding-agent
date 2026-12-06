@@ -12,6 +12,7 @@ Each pattern has a **type** (what it is for) and a **technique** (how it gets Cl
 
 - **Stress-testing:** find what breaks before it breaks.
 - **Perspective-widening:** bring in views or facts you do not have yet.
+- **Diagnosis:** separate symptoms from root causes.
 - **Planning:** turn a goal into ordered steps.
 - **Decision-making:** choose between options on stated criteria.
 - **Explanation & learning:** make something understood, by you or by others.
@@ -39,6 +40,13 @@ Use the type to decide *when* an agent applies a pattern. Use the technique to d
 | 9 | The Editor | Explanation & learning | Role + Structure | Tighten a draft and learn from the edits |
 | 10 | The 80/20 | Planning | Structure | Learn a skill fast |
 | 11 | The Pyramid Principle | Explanation & learning | Structure | Frame and explain a problem with one answer |
+| 12 | The 5 Whys | Diagnosis | Frame + Structure | Separate a symptom from its root cause |
+| 13 | The Steelman | Perspective-widening | Role + Structure | Find where two sides' assumptions diverge |
+| 14 | The Mental Model Translator | Explanation & learning | Role + Structure | Reframe one problem for different audiences |
+| 15 | One-Way vs. Two-Way Doors | Decision-making | Structure | Break analysis paralysis |
+| 16 | Expected Value & Sensitivity | Decision-making | Structure | Weigh bets under uncertainty |
+| 17 | Second-Order Consequences | Stress-testing | Frame + Structure | Catch side effects across 3 time horizons |
+| 18 | Kill Criteria | Decision-making | Structure | Set binary exit triggers before you commit |
 
 ## 1. The Devil's Advocate
 
@@ -83,3 +91,31 @@ Use the type to decide *when* an agent applies a pattern. Use the technique to d
 ## 11. The Pyramid Principle
 
 > Synthesize this context using the Pyramid Principle: [paste notes/data]. Lead with the single governing answer in 2 sentences. Support it with 3 mutually exclusive, collectively exhaustive (MECE) arguments. Put the raw evidence under each argument. Cut any background that doesn't directly support the answer.
+
+## 12. The 5 Whys
+
+> Here is the symptom we're seeing: [problem]. Walk down a 5-Whys causal chain to separate surface symptoms from the structural root cause. At each level, state what evidence would prove or falsify that cause before moving deeper.
+
+## 13. The Steelman
+
+> Explain [problem/proposal] from two opposing camps: [Team A] and [Team B]. First, write the strongest possible "Steelman" case for each side, making each argument better than they would make it themselves. Then identify the exact underlying assumption where their models of reality diverge.
+
+## 14. The Mental Model Translator
+
+> Translate this problem for 3 audiences: [Audience 1], [Audience 2], and [Audience 3]. For each, reframe the problem strictly in terms of the metric they are measured on, what breaks if we do nothing, and the one analogy from their domain that makes it click.
+
+## 15. One-Way vs. Two-Way Doors
+
+> Evaluate this decision: [decision + options]. Classify each component as a One-Way Door (irreversible/high switching cost) or a Two-Way Door (cheap to reverse). For Two-Way Doors, give me the fastest 48-hour test. For One-Way Doors, identify the single piece of information worth delaying the decision to get.
+
+## 16. Expected Value & Sensitivity
+
+> Model [Option A] vs. [Option B] as probabilistic bets. Estimate the best-case, base-case, and worst-case outcomes for each, assign rough probabilities, and highlight any asymmetric downside (ruin risk). Tell me which single variable shifts the expected value the most if my estimate is off by 30%.
+
+## 17. Second-Order Consequences
+
+> Trace the consequences of choosing [option] across three horizons: 10 days (immediate friction), 10 months (workflow/incentive shifts), and 10 quarters (structural lock-in). Highlight any second-order effect where solving today's bottleneck creates a worse bottleneck downstream.
+
+## 18. Kill Criteria
+
+> I am leaning toward [decision]. Before I commit, define 3 objective Kill Criteria: observable metrics or events within the next [timeframe] that would prove this decision was wrong and force us to pivot. Make them binary so I can't rationalize them away later.
