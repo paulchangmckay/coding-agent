@@ -4,20 +4,41 @@ Prompt patterns for reasoning and cognitive framing. Each one is a reusable prom
 
 Later use: build these into Claude projects, skills or agents.
 
+## Types and techniques
+
+Each pattern has a **type** (what it is for) and a **technique** (how it gets Claude to reason).
+
+**Types**
+
+- **Stress-testing:** find what breaks before it breaks.
+- **Perspective-widening:** bring in views or facts you do not have yet.
+- **Planning:** turn a goal into ordered steps.
+- **Decision-making:** choose between options on stated criteria.
+- **Explanation & learning:** make something understood, by you or by others.
+
+**Techniques**
+
+- **Role:** Claude takes on a persona.
+- **Frame:** Claude reasons from an imagined position.
+- **Structure:** a fixed output shape forces rigor.
+
+Use the type to decide *when* an agent applies a pattern. Use the technique to decide *how* to write it into a skill.
+
 ## Index
 
-| # | Pattern | Use it to |
-|---|---------|-----------|
-| 1 | The Devil's Advocate | Stress-test a plan |
-| 2 | The Expert Panel | See a question from competing views |
-| 3 | The Reverse Engineer | Turn a goal into a first step |
-| 4 | The Gap Finder | Find holes in what you know |
-| 5 | The Pre-Mortem | Spot failure causes early |
-| 6 | The Interviewer | Clarify a task before solving it |
-| 7 | The Simplifier | Understand a concept at several levels |
-| 8 | The Decision Matrix | Compare options against priorities |
-| 9 | The Editor | Tighten a draft and learn from the edits |
-| 10 | The 80/20 | Learn a skill fast |
+| # | Pattern | Type | Technique | Use it to |
+|---|---------|------|-----------|-----------|
+| 1 | The Devil's Advocate | Stress-testing | Role + Structure | Stress-test a plan |
+| 2 | The Expert Panel | Perspective-widening | Role + Structure | See a question from competing views |
+| 3 | The Reverse Engineer | Planning | Frame | Turn a goal into a first step |
+| 4 | The Gap Finder | Explanation & learning | Structure | Find holes in what you know |
+| 5 | The Pre-Mortem | Stress-testing | Frame + Structure | Spot failure causes early |
+| 6 | The Interviewer | Perspective-widening | Role | Clarify a task before solving it |
+| 7 | The Simplifier | Explanation & learning | Structure | Understand a concept at several levels |
+| 8 | The Decision Matrix | Decision-making | Structure | Compare options against priorities |
+| 9 | The Editor | Explanation & learning | Role + Structure | Tighten a draft and learn from the edits |
+| 10 | The 80/20 | Planning | Structure | Learn a skill fast |
+| 11 | The Pyramid Principle | Explanation & learning | Structure | Frame and explain a problem with one answer |
 
 ## 1. The Devil's Advocate
 
@@ -58,3 +79,7 @@ Later use: build these into Claude projects, skills or agents.
 ## 10. The 80/20
 
 > I want to get good at [skill] in 30 days. Which 20% of it gets 80% of the results? Give me a daily plan, a way to measure progress and the mistake most beginners make.
+
+## 11. The Pyramid Principle
+
+> Synthesize this context using the Pyramid Principle: [paste notes/data]. Lead with the single governing answer in 2 sentences. Support it with 3 mutually exclusive, collectively exhaustive (MECE) arguments. Put the raw evidence under each argument. Cut any background that doesn't directly support the answer.
