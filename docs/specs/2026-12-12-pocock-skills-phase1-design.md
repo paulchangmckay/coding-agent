@@ -1,6 +1,6 @@
 # Import Matt Pocock skills, Phase 1 (non-overlapping)
 
-Status: approved by user in brainstorming, 2026-12-12. Tier 1.
+Status: approved by user in brainstorming 2026-12-12; amended by grilling 2026-12-13. Tier 1.
 
 ## Goal
 
@@ -22,20 +22,33 @@ Bring seven skills from `github.com/mattpocock/skills` (MIT, commit `f72828b1963
 | 4 | Provenance: manifest + MIT licence + sync script | User's choice |
 | 5 | Imported skills stay opt-in. No edits to CLAUDE.md §2 or `process-routing` | None collides with the default chain |
 | 6 | Keep upstream `disable-model-invocation` flags | Setup, improve and wayfinder are manual-only upstream |
+| 7 | The glossary rename is a one-time commit, not a sync patch | It edits local skills, which no upstream sync touches. A sync patch would fail after the first run |
+| 8 | `pr` becomes manual-only (`disable-model-invocation: true`, sync patch) | Upstream triggers on every PR body, which would change all PRs in all repos |
+| 9 | `wizard`, `prototype`, `research` stay model-invocable as upstream | Narrow triggers. `research` must stay callable: wayfinder's subagents call it via the Skill tool, and a manual-only skill cannot be called that way |
+| 10 | Tests use `node:test` (`scripts/sync-pocock-skills.test.js`) and `lint:sh` also covers `scripts/*.sh` | Matches `submodule-transfer.test.js` and `npm test` |
 
 ## Layout
 
 1. `skills/<name>/` for each of the 7 skills. Files copied byte-for-byte, except the patches below. `agents/openai.yaml` is dropped (Codex-only). `wizard/template.sh` keeps mode 755.
 2. `skills/UPSTREAM-pocock.md`: upstream repo, pinned SHA, imported skills, local patches, known gaps.
 3. `skills/UPSTREAM-pocock-LICENSE`: Matt Pocock's MIT notice, copied verbatim.
-4. `scripts/sync-pocock-skills.sh` and `scripts/pocock-patches/*.patch`.
+4. `scripts/sync-pocock-skills.sh`, `scripts/sync-pocock-skills.test.js` and `scripts/pocock-patches/*.patch`.
+5. One-time rename commit (see Local changes).
 
-## Local patches
+## One-time local changes (normal commit, not a sync patch)
+
+Rename the glossary files in your own skills:
+1. `skills/domain-modeling/SKILL.md`: `CONTEXT.md` to `GLOSSARY.md`, `CONTEXT-MAP.md` to `GLOSSARY-MAP.md`, `CONTEXT-FORMAT.md` to `GLOSSARY-FORMAT.md`.
+2. `git mv skills/domain-modeling/CONTEXT-FORMAT.md skills/domain-modeling/GLOSSARY-FORMAT.md`, and update its contents.
+3. `skills/codebase-design/DESIGN-IT-TWICE.md:30` and `skills/process-routing/SKILL.md:15`.
+4. Leave `docs/plans/` as a historical record. `.wolf/anatomy.md` regenerates.
+
+## Sync patches (imported skills only)
 
 Each is a unified diff in `scripts/pocock-patches/`, applied after copy. The manifest lists each one.
 
-1. **glossary-rename**: in local `domain-modeling` (and any `codebase-design` reference), `CONTEXT.md` becomes `GLOSSARY.md`, `CONTEXT-FORMAT.md` becomes `GLOSSARY-FORMAT.md`. This patch targets a local skill, not an imported one, so the script applies it to the local tree, not the upstream copy.
-2. **pr-closes**: add `Closes #N` (when an issue exists) to the `pr` template.
+1. **pr-closes**: add `Closes #N` (when an issue exists) to the `pr` template.
+2. **pr-manual**: add `disable-model-invocation: true` to `pr` frontmatter.
 3. **setup-claude-md-guard**: `setup-matt-pocock-skills` gets one note. In `~/.claude`, editing CLAUDE.md goes through the worktree and PR flow, never a direct edit.
 
 **Known gaps (left as upstream wrote them):** references to `to-spec`, `implement`, `triage`, `retro`, `grill-with-docs`, `diagnosing-bugs`, `code-review` (Pocock's version), `to-tickets`, `implement-spec`, `ask-matt`. Phase 2 addresses the overlapping ones. The manifest lists all of them.
@@ -52,11 +65,12 @@ Each is a unified diff in `scripts/pocock-patches/`, applied after copy. The man
 
 ## Testing
 
-1. Fixture-repo test (`scripts/tests/sync-pocock-skills.test.sh`): builds a tiny upstream repo, runs the script, asserts files copied, `agents/` dropped, patch applied, exit non-zero on a bad patch, `--dry-run` writes nothing.
-2. `bash -n` and `shellcheck` on both scripts.
+1. Fixture-repo test (`scripts/sync-pocock-skills.test.js`, `node:test`, run by `npm test`): builds a tiny upstream repo, runs the script, asserts files copied, `agents/` dropped, patch applied, exit non-zero on a bad patch, `--dry-run` writes nothing.
+2. `bash -n` and `shellcheck` on the script. Extend the `lint:sh` script in `package.json` to `shellcheck hooks/*.sh scripts/*.sh`.
 3. Link check: every relative markdown link inside each imported skill resolves.
 4. Real dry-run against upstream `f72828b`.
 5. Frontmatter check: each `SKILL.md` has `name` equal to its folder name and a `description`.
+6. Post-import acceptance (next session, since skills load at start): `/wayfinder` research tickets can call `research` through the Skill tool; `/pr` is not offered to the model; `/domain-modeling` writes `GLOSSARY.md`.
 
 ## Risks
 
