@@ -4,7 +4,7 @@ Status: approved by user in brainstorming 2026-12-12; amended by grilling 2026-1
 
 ## Goal
 
-Bring seven skills from `github.com/mattpocock/skills` (MIT, commit `f72828b1963140a33111a18bb3c4c64ebac305bc`) into `skills/`, with a repeatable sync script and no collision with the existing process chain in CLAUDE.md §2.
+Bring seven skills from `github.com/mattpocock/skills` (MIT, commit `dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf` (reviewed at `f72828b`; the 15 later commits only reword five lines in imported files)) into `skills/`, with a repeatable sync script and no collision with the existing process chain in CLAUDE.md §2.
 
 ## Scope
 
@@ -29,7 +29,7 @@ Bring seven skills from `github.com/mattpocock/skills` (MIT, commit `f72828b1963
 
 ## Layout
 
-1. `skills/<name>/` for each of the 7 skills. Files copied byte-for-byte, except the patches below. `agents/openai.yaml` is dropped (Codex-only). `wizard/template.sh` keeps mode 755.
+1. `skills/<name>/` for each of the 7 skills. Files copied byte-for-byte, except the patches below. `agents/openai.yaml` is dropped (Codex-only). `wizard/template.sh` is copied as upstream ships it (mode 644; the wizard skill copies it, it never runs it in place).
 2. `skills/UPSTREAM-pocock.md`: upstream repo, pinned SHA, imported skills, local patches, known gaps.
 3. `skills/UPSTREAM-pocock-LICENSE`: Matt Pocock's MIT notice, copied verbatim.
 4. `scripts/sync-pocock-skills.sh`, `scripts/sync-pocock-skills.test.js` and `scripts/pocock-patches/*.patch`.

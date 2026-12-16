@@ -422,7 +422,7 @@ Create `scripts/pocock-skills.check.test.js`:
 ```js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -465,7 +465,7 @@ for (const name of IMPORTED) {
 test('manifest, licence and wizard template are present', () => {
   assert.ok(existsSync(join(SKILLS_DIR, 'UPSTREAM-pocock.md')));
   assert.match(readFileSync(join(SKILLS_DIR, 'UPSTREAM-pocock-LICENSE'), 'utf8'), /MIT License/);
-  assert.ok(statSync(join(SKILLS_DIR, 'wizard', 'template.sh')).mode & 0o111, 'template.sh not executable');
+  assert.ok(existsSync(join(SKILLS_DIR, 'wizard', 'template.sh')));
 });
 
 test('pr is manual-only and carries Closes', () => {
@@ -639,12 +639,12 @@ Expected: `lint:sh` line shows `shellcheck hooks/*.sh scripts/*.sh`; spec line s
 ```bash
 node --test scripts/sync-pocock-skills.test.js scripts/pocock-skills.check.test.js
 npm run lint:sh
-test -x skills/wizard/template.sh && echo "template.sh executable"
+test -f skills/wizard/template.sh && echo "template.sh present"
 grep -rnE 'TBD|TODO|implement later' scripts/pocock-patches skills/UPSTREAM-pocock.md; echo "placeholder-grep exit=$?"
 git status --short | grep -v '^??' | grep -vE 'skills/|scripts/|docs/|package.json' ; echo "stray-check done"
 ```
 
-Expected: all tests pass; `lint:sh` exits 0 (if shellcheck flags the existing `hooks/*.sh`, record the failures, confirm they are pre-existing with `git stash`-free means such as running on `main`'s copy, and report them rather than fixing unrelated hooks); `template.sh executable`; placeholder grep exit 1; no stray files listed.
+Expected: all tests pass; `lint:sh` exits 0 (if shellcheck flags the existing `hooks/*.sh`, record the failures, confirm they are pre-existing with `git stash`-free means such as running on `main`'s copy, and report them rather than fixing unrelated hooks); `template.sh present`; placeholder grep exit 1; no stray files listed.
 
 If a link-check test fails because an upstream skill links to a file upstream also lacks, note it in the manifest's Known gaps and narrow that one assertion only after reading the failing link. Do not loosen the regex otherwise.
 
