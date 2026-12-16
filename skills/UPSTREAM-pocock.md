@@ -38,3 +38,7 @@ Not referenced by the imported skills; they come with the Phase 2 skills or stay
 ## Overlap note
 
 `pr` overlaps lightly with `requesting-code-review`. It stays manual so default PR flows do not change.
+
+`research` overlaps the plugin skill `anthropic-skills:deep-research`. Both are model-invocable and trigger on "research a topic". `research` writes a file into the repo and starts a background agent. deep-research writes a report. Keep `research` only because wayfinder calls it.
+
+`prototype` overlaps lightly with the `PROTOTYPE:` mode in `senior-engineering-partner`. Accepted because prototype's description is narrow (a throwaway program that answers one design question).

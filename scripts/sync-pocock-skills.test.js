@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -195,6 +195,60 @@ test('an invalid skill name is rejected', () => {
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /invalid skill name/);
     assertNothingWritten(target);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+function newDirs(target) {
+  return readdirSync(join(target, 'skills')).filter((n) => /^\..*\.new$/.test(n));
+}
+
+test('a patch whose change is already in upstream fails instead of reversing', () => {
+  const { base, target, env } = setup();
+  try {
+    const upstream = env.POCOCK_SKILLS_REPO;
+    writeFileSync(
+      join(upstream, 'skills', 'engineering', 'alpha', 'SKILL.md'),
+      '---\nname: alpha\ndescription: A\ndisable-model-invocation: true\n---\n',
+    );
+    git(upstream, 'commit', '-q', '-am', 'already patched');
+    const patched = git(upstream, 'rev-parse', 'HEAD');
+    const r = run(env, patched);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /patch/i);
+    assertNothingWritten(target);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('no .*.new staging directories are left after success, failure or dry-run', () => {
+  const ok = setup();
+  const bad = setup(BAD_PATCH);
+  try {
+    assert.equal(run(ok.env, '--dry-run', ok.sha).status, 0);
+    assert.deepEqual(newDirs(ok.target), []);
+    assert.equal(run(ok.env, ok.sha).status, 0);
+    assert.deepEqual(newDirs(ok.target), []);
+    assert.notEqual(run(bad.env, bad.sha).status, 0);
+    assert.deepEqual(newDirs(bad.target), []);
+  } finally {
+    rmSync(ok.base, { recursive: true, force: true });
+    rmSync(bad.base, { recursive: true, force: true });
+  }
+});
+
+test('a missing manifest warns, still syncs, and is not created', () => {
+  const { base, target, sha, env } = setup();
+  try {
+    const manifest = join(target, 'skills', 'UPSTREAM-pocock.md');
+    rmSync(manifest);
+    const r = run(env, sha);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /manifest/i);
+    assert.ok(!existsSync(manifest));
+    assert.ok(existsSync(join(target, 'skills', 'alpha', 'SKILL.md')));
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

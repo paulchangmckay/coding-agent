@@ -55,7 +55,7 @@ Each is a unified diff in `scripts/pocock-patches/`, applied after copy. The man
 
 ## Sync script: `scripts/sync-pocock-skills.sh [--dry-run] <sha>`
 
-1. Shallow-clone upstream into a `mktemp -d` directory (env var `POCOCK_SKILLS_REPO` overrides the URL, so tests can use a local fixture repo).
+1. Clone (full, so any commit can be checked out) upstream into a `mktemp -d` directory (env var `POCOCK_SKILLS_REPO` overrides the URL, so tests can use a local fixture repo).
 2. For each listed skill, copy files except `agents/`.
 3. Apply each patch in `scripts/pocock-patches/`. Fail loudly and write nothing if any hunk does not apply.
 4. Print a per-skill summary (added, changed, removed files).
@@ -68,14 +68,14 @@ Each is a unified diff in `scripts/pocock-patches/`, applied after copy. The man
 1. Fixture-repo test (`scripts/sync-pocock-skills.test.js`, `node:test`, run by `npm test`): builds a tiny upstream repo, runs the script, asserts files copied, `agents/` dropped, patch applied, exit non-zero on a bad patch, `--dry-run` writes nothing.
 2. `bash -n` and `shellcheck` on the script. Extend the `lint:sh` script in `package.json` to `shellcheck hooks/*.sh scripts/*.sh`.
 3. Link check: every relative markdown link inside each imported skill resolves.
-4. Real dry-run against upstream `f72828b`.
+4. Real dry-run against upstream `dc4eb4d`.
 5. Frontmatter check: each `SKILL.md` has `name` equal to its folder name and a `description`.
 6. Post-import acceptance (next session, since skills load at start): `/wayfinder` research tickets can call `research` through the Skill tool; `/pr` is not offered to the model; `/domain-modeling` writes `GLOSSARY.md`.
 
 ## Risks
 
-1. **Prompt injection from upstream.** Every file is read in full before import (done for 10 of 11; `research` still to read before import). The sync script prints a diff summary on later syncs so changes get reviewed.
-2. **Description collisions.** `pr` and `prototype` are model-invocable. `pr` triggers on "writing a PR body". It overlaps `requesting-code-review` lightly. The manifest notes this.
+1. **Prompt injection from upstream.** Every file is read in full before import (done for all 11; `research` was read and is safe). The sync script prints a diff summary on later syncs so changes get reviewed.
+2. **Description collisions.** `prototype` is model-invocable. `pr` is manual-only by patch (decision 8), so it does not auto-trigger on "writing a PR body". It overlaps `requesting-code-review` lightly. The manifest notes this.
 3. **Dangling references** until Phase 2.
 4. **Skills load at session start.** New skills are not live until the next session.
 

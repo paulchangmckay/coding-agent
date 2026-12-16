@@ -65,7 +65,7 @@ done
 
 shopt -s nullglob
 for p in "$PATCH_DIR"/*.patch; do
-  patch --batch -p1 -s --no-backup-if-mismatch -d "$STAGE" <"$p" || die "patch failed to apply: $(basename "$p")"
+  patch --batch --forward -F0 -p1 -s --no-backup-if-mismatch -d "$STAGE" <"$p" || die "patch failed to apply: $(basename "$p")"
 done
 shopt -u nullglob
 
@@ -90,10 +90,12 @@ for s in "${SKILLS[@]}"; do
   rm -rf "${ROOT:?}/skills/.${s:?}.new"
   cp -Rp "$STAGE/$s" "$ROOT/skills/.$s.new"
 done
+# wolf-debt: swap is rm then mv, not atomic; a failed mv loses one skill until git restore, move to rename-to-.old then mv then delete .old if a sync ever runs unattended
 for s in "${SKILLS[@]}"; do
   rm -rf "${ROOT:?}/skills/${s:?}"
   mv "$ROOT/skills/.$s.new" "$ROOT/skills/$s"
 done
+# wolf-debt: LICENSE copy and manifest rewrite run after the swap and $MANIFEST.new is not in the cleanup trap, stage them with the skills if they ever fail in practice
 cp "$UP/LICENSE" "$ROOT/skills/UPSTREAM-pocock-LICENSE"
 
 if [[ -f "$MANIFEST" ]]; then
