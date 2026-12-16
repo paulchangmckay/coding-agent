@@ -30,15 +30,30 @@ for arg in "$@"; do
 done
 [[ "$SHA" =~ ^[0-9a-f]{7,40}$ ]] || usage
 [[ -d "$ROOT/skills" ]] || die "no skills/ directory under $ROOT"
+for s in "${SKILLS[@]}"; do
+  [[ "$s" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "invalid skill name: $s"
+done
+if [[ -f "$MANIFEST" ]]; then
+  grep -q '^Pinned SHA:' "$MANIFEST" || die "no 'Pinned SHA:' line in $MANIFEST"
+else
+  printf 'sync-pocock-skills: warning: manifest missing: %s\n' "$MANIFEST" >&2
+fi
 
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+NEW_DIRS=()
+cleanup() {
+  rm -rf "$TMP"
+  local d
+  for d in ${NEW_DIRS[@]+"${NEW_DIRS[@]}"}; do rm -rf "$d"; done
+}
+trap cleanup EXIT
 UP="$TMP/up"
 STAGE="$TMP/stage"
 
 git clone -q "$REPO" "$UP" || die "clone failed: $REPO"
 git -C "$UP" checkout -q "$SHA" || die "unknown commit: $SHA"
 FULL_SHA="$(git -C "$UP" rev-parse HEAD)"
+[[ -f "$UP/LICENSE" ]] || die "no LICENSE upstream at $SHA"
 
 mkdir -p "$STAGE"
 for s in "${SKILLS[@]}"; do
@@ -50,7 +65,7 @@ done
 
 shopt -s nullglob
 for p in "$PATCH_DIR"/*.patch; do
-  patch -p1 -s --no-backup-if-mismatch -d "$STAGE" <"$p" || die "patch failed to apply: $(basename "$p")"
+  patch --batch -p1 -s --no-backup-if-mismatch -d "$STAGE" <"$p" || die "patch failed to apply: $(basename "$p")"
 done
 shopt -u nullglob
 
@@ -71,8 +86,13 @@ if (( DRY_RUN )); then
 fi
 
 for s in "${SKILLS[@]}"; do
+  NEW_DIRS+=("${ROOT:?}/skills/.${s:?}.new")
+  rm -rf "${ROOT:?}/skills/.${s:?}.new"
+  cp -Rp "$STAGE/$s" "$ROOT/skills/.$s.new"
+done
+for s in "${SKILLS[@]}"; do
   rm -rf "${ROOT:?}/skills/${s:?}"
-  cp -Rp "$STAGE/$s" "$ROOT/skills/$s"
+  mv "$ROOT/skills/.$s.new" "$ROOT/skills/$s"
 done
 cp "$UP/LICENSE" "$ROOT/skills/UPSTREAM-pocock-LICENSE"
 
