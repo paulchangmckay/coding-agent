@@ -1,0 +1,155 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SCRIPT = fileURLToPath(new URL('./sync-pocock-skills.sh', import.meta.url));
+
+const GOOD_PATCH = `--- a/alpha/SKILL.md
++++ b/alpha/SKILL.md
+@@ -1,4 +1,5 @@
+ ---
+ name: alpha
+ description: A
++disable-model-invocation: true
+ ---
+`;
+
+const BAD_PATCH = `--- a/alpha/SKILL.md
++++ b/alpha/SKILL.md
+@@ -1,4 +1,5 @@
+ ---
+ name: alpha
+ description: NOT THE REAL LINE
++disable-model-invocation: true
+ ---
+`;
+
+function git(cwd, ...args) {
+  return execFileSync(
+    'git',
+    ['-C', cwd, '-c', 'user.email=t@t.t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...args],
+    { encoding: 'utf8' },
+  ).trim();
+}
+
+function setup(patchText = GOOD_PATCH) {
+  const base = mkdtempSync(join(tmpdir(), 'pocock-sync-'));
+  const upstream = join(base, 'upstream');
+  const target = join(base, 'target');
+  const patches = join(base, 'patches');
+  for (const dir of [upstream, join(target, 'skills'), patches]) mkdirSync(dir, { recursive: true });
+
+  for (const name of ['alpha', 'beta']) {
+    const dir = join(upstream, 'skills', 'engineering', name);
+    mkdirSync(join(dir, 'agents'), { recursive: true });
+    writeFileSync(join(dir, 'SKILL.md'), `---\nname: ${name}\ndescription: A\n---\n`);
+    writeFileSync(join(dir, 'extra.md'), `extra for ${name}\n`);
+    writeFileSync(join(dir, 'agents', 'openai.yaml'), 'interface: {}\n');
+  }
+  writeFileSync(join(upstream, 'LICENSE'), 'MIT License\n\nCopyright (c) test\n');
+  execFileSync('git', ['init', '-q', upstream]);
+  git(upstream, 'add', '.');
+  git(upstream, 'commit', '-q', '-m', 'initial');
+  const sha = git(upstream, 'rev-parse', 'HEAD');
+
+  writeFileSync(join(target, 'skills', 'UPSTREAM-pocock.md'), 'Pinned SHA: none\n');
+  writeFileSync(join(patches, '01-test.patch'), patchText);
+
+  const env = {
+    ...process.env,
+    POCOCK_SKILLS_REPO: upstream,
+    POCOCK_TARGET_ROOT: target,
+    POCOCK_PATCH_DIR: patches,
+    POCOCK_SKILLS: 'alpha beta',
+  };
+  return { base, target, sha, env };
+}
+
+function run(env, ...args) {
+  return spawnSync('bash', [SCRIPT, ...args], { env, encoding: 'utf8' });
+}
+
+test('copies listed skills, drops agents/, applies patches, copies licence, pins SHA', () => {
+  const { base, target, sha, env } = setup();
+  try {
+    const r = run(env, sha);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(join(target, 'skills', 'alpha', 'extra.md')));
+    assert.ok(existsSync(join(target, 'skills', 'beta', 'SKILL.md')));
+    assert.ok(!existsSync(join(target, 'skills', 'alpha', 'agents')));
+    assert.match(readFileSync(join(target, 'skills', 'alpha', 'SKILL.md'), 'utf8'), /disable-model-invocation: true/);
+    assert.doesNotMatch(readFileSync(join(target, 'skills', 'beta', 'SKILL.md'), 'utf8'), /disable-model-invocation/);
+    assert.match(readFileSync(join(target, 'skills', 'UPSTREAM-pocock-LICENSE'), 'utf8'), /MIT License/);
+    assert.match(readFileSync(join(target, 'skills', 'UPSTREAM-pocock.md'), 'utf8'), new RegExp(`Pinned SHA: ${sha}`));
+    assert.match(r.stdout, /alpha: new/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('--dry-run reports but writes nothing', () => {
+  const { base, target, sha, env } = setup();
+  try {
+    const r = run(env, '--dry-run', sha);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /dry-run/);
+    assert.ok(!existsSync(join(target, 'skills', 'alpha')));
+    assert.ok(!existsSync(join(target, 'skills', 'UPSTREAM-pocock-LICENSE')));
+    assert.match(readFileSync(join(target, 'skills', 'UPSTREAM-pocock.md'), 'utf8'), /Pinned SHA: none/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('a patch that does not apply fails and writes nothing', () => {
+  const { base, target, sha, env } = setup(BAD_PATCH);
+  try {
+    const r = run(env, sha);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /patch/i);
+    assert.ok(!existsSync(join(target, 'skills', 'alpha')));
+    assert.match(readFileSync(join(target, 'skills', 'UPSTREAM-pocock.md'), 'utf8'), /Pinned SHA: none/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('an unknown SHA fails', () => {
+  const { base, env } = setup();
+  try {
+    const r = run(env, 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef');
+    assert.notEqual(r.status, 0);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('a skill missing upstream fails and writes nothing', () => {
+  const { base, target, sha, env } = setup();
+  try {
+    const r = run({ ...env, POCOCK_SKILLS: 'alpha ghost' }, sha);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /ghost/);
+    assert.ok(!existsSync(join(target, 'skills', 'alpha')));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('missing or malformed SHA argument fails with usage', () => {
+  const { base, env } = setup();
+  try {
+    const none = run(env);
+    assert.notEqual(none.status, 0);
+    assert.match(none.stderr, /usage/i);
+    const bad = run(env, 'not-a-sha!');
+    assert.notEqual(bad.status, 0);
+    assert.match(bad.stderr, /usage/i);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
