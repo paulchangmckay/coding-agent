@@ -25,9 +25,15 @@ Update with `scripts/sync-pocock-skills.sh --dry-run <sha>`, read the summary an
 
 Manual-only upstream: `setup-matt-pocock-skills`, `improve-codebase-architecture`, `wayfinder`. Manual-only by patch: `pr`. Model-invocable: `wizard`, `prototype`, `research`. `research` must stay model-invocable: wayfinder subagents call it through the Skill tool.
 
-## Known gaps (referenced upstream, not imported)
+## Known gaps (not imported)
 
-`to-spec`, `implement`, `triage`, `retro`, `grill-with-docs`, `diagnosing-bugs`, `code-review` (Pocock's two-axis version, not the built-in), `to-tickets`, `implement-spec`, `ask-matt`, `tdd`. Phase 2 covers `to-tickets`, `implement-spec`, `ask-matt` and `tdd`.
+Referenced by the imported skills, but not installed: `to-spec`, `triage`, `grill-with-docs` (in `setup-matt-pocock-skills`), and `to-tickets` (also in `setup-matt-pocock-skills`). Until installed, a reference to them fails or is skipped as the upstream text says.
+
+Not referenced by the imported skills; they come with the Phase 2 skills or stay out: `implement`, `retro`, `diagnosing-bugs`, `code-review` (Pocock's two-axis version, not the built-in), `implement-spec`, `ask-matt`, `tdd`. Phase 2 covers `to-tickets`, `implement-spec`, `ask-matt` and `tdd`.
+
+## File mode
+
+`wizard/template.sh` stays mode 644 on purpose: upstream ships it that way, and the wizard skill copies it to a new path rather than running it in place. Do not change it to 755 in the sync.
 
 ## Overlap note
 
