@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test",
     "lint": "eslint hooks .wolf/hooks",
-    "lint:sh": "shellcheck hooks/*.sh"
+    "lint:sh": "shellcheck hooks/*.sh scripts/*.sh"
   },
   "dependencies": {
     "js-tiktoken": "^1.0.15"

@@ -1,0 +1,11 @@
+--- a/setup-matt-pocock-skills/SKILL.md
++++ b/setup-matt-pocock-skills/SKILL.md
+@@ -81,6 +81,8 @@
+ 
+ Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
+ 
++In the `~/.claude` repo itself, `main` is protected: make the CLAUDE.md edit on a worktree branch and land it through the worktree and PR flow. Never edit it directly on `main`.
++
+ If the chosen file is a symlink, edit the file it points to.
+ 
+ If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.

@@ -1,0 +1,11 @@
+--- a/pr/SKILL.md
++++ b/pr/SKILL.md
+@@ -30,6 +30,8 @@
+ **Blast Radius:** <one-word description>
+ 
+ <optional: potential ramifications of merge>
++
++Closes #<N> <only when an issue was filed; omit otherwise>
+ ```
+ 
+ ## Sections
